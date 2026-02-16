@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 font-sans" style="background-image: url('zz.jpg');">
+
+    <nav class="bg-orange-400 p-4 text-white">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">MOVIE APP</h1>
+            <div>
+                <a href="index.html" class="mr-4 hover:underline">Home</a>
+                <a href="users.html" class="hover:underline">Manage Movies</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="container mx-auto my-8 p-6 bg-white shadow rounded">
+        <h2 class="text-2xl font-semibold mb-4">New Movies</h2>
+
+        <form id="userForm" enctype="multipart/form-data" class="space-y-4" onsubmit="registerUser(event)">
+            <input type="text" name="name" placeholder="Movie Title" class="w-full p-2 border rounded" required>
+            <input type="text" name="director" placeholder="Director" class="w-full p-2 border rounded" required>
+            <input type="text" name="year" placeholder="Release Year" class="w-full p-2 border rounded" required>
+            <input type="file" name="profile_picture" accept="image/*" class="w-full p-2 border rounded">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">ADD</button>
+        </form>
+    </section>
+
+    <section class="container mx-auto my-8">
+        <h2 class="text-2xl font-semibold mb-4">All Registered Movies</h2>
+        <div id="users" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <script>
+        function registerUser(e) {
+            e.preventDefault();
+            const form = document.getElementById('userForm');
+            const formData = new FormData(form);
+
+            fetch('/api/users', { method: 'POST', body: formData })
+                .then(() => { form.reset(); loadUsers(); })
+                .catch(err => alert('Error registering user'));
+        }
+
+        function loadUsers() {
+            fetch('/api/users')
+                .then(res => res.json())
+                .then(users => {
+                    const container = document.getElementById('users');
+                    container.innerHTML = users.map(u => `
+                        <div class="bg-white p-4 rounded shadow">
+                            ${u.profile_picture
+                                ? `<img src="/uploads/${u.profile_picture}" class="w-full h-48 object-cover rounded mb-2" alt="Poster" />`
+                                : `<div class="w-full h-48 bg-gray-200 rounded mb-2 flex items-center justify-center text-gray-500">No image</div>`}
+                            <h3 class="font-bold text-lg">${u.name}</h3>
+                            <p>Director: ${u.email || '-'}</p>
+                            <p>Year: ${u.phone || '-'}</p>
+                            <button onclick="deleteUser(${u.id})"
+                                class="mt-2 bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">
+                                Delete
+                            </button>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                fetch(`/api/users/${id}`, { method: 'DELETE' })
+                    .then(() => loadUsers())
+                    .catch(err => alert('Error deleting user'));
+            }
+        }
+
+        window.onload = loadUsers;
+    </script>
+
+</body>
+
+</html>
